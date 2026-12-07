@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="健身打卡">
+<title>健身打卡</title>
+<meta name="theme-color" content="#e2553f">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE: warm, encouraging coach; short and plain, never preachy
+   IDEA: a paper training card on the fridge, ticked off set by set
+   PICTURE: today's card itself: big day letter, exercise rows with tappable set circles
+   COLOUR and TYPE: white ground, coral dominant, soft peach support, deep plum ink; Outfit numerals + Noto Sans SC
+   LAYOUT: one column for phones, week strip, today's card, squeeze counter, history */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#2d1b33;--mut:#76687a;--co:#e2553f;--pe:#ffe6dc;--line:#efe3de;--card:#fff;--ok:#2e7d5b}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1418;--ink:#f6ecef;--mut:#b9a9b2;--co:#ff7a63;--pe:#3a2228;--line:#3a2c31;--card:#241a1f;--ok:#6fd3a4}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",inherit;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+.num{font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:8px 0 14px}
+h1{font-size:32px;line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--mut);font-size:14px}
+.sync{font-size:13px;color:var(--mut);text-align:right}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.wd{border-radius:14px;padding:8px 0 10px;text-align:center;background:var(--pe);font-size:13px;color:var(--mut);border:2px solid transparent}
+.wd b{display:block;font:700 18px -apple-system,system-ui,sans-serif;color:var(--ink);margin-top:2px}
+.wd.rest b{font-size:14px;font-weight:500;font-family:inherit;color:var(--mut);padding:2px 0}
+.wd.today{border-color:var(--co)}
+.wd.done{background:var(--co);color:#fff}.wd.done b{color:#fff}
+.hero{background:var(--co);color:#fff;border-radius:24px;padding:20px;display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.letter{font:700 76px/0.9 -apple-system,system-ui,sans-serif;flex:none}
+.hero h2{font-size:22px;margin:0 0 4px;line-height:1.2}
+.hero p{margin:0;font-size:15px;opacity:.92}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.3);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:8px;transition:width .3s}
+.tip{background:var(--pe);border-radius:16px;padding:12px 14px;font-size:15px;margin-bottom:12px}
+.ex{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.ex.fin{border-color:var(--ok)}
+.exh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.exh h3{margin:0;font-size:19px;line-height:1.3}
+.tgt{color:var(--mut);font-size:15px}
+.chk{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--co);background:none;color:var(--co);font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.ex.fin .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.sets{display:flex;gap:10px;margin:12px 0 4px;flex-wrap:wrap;align-items:center}
+.set{width:48px;height:48px;border-radius:50%;border:2px solid var(--co);background:none;color:var(--co);font:700 17px -apple-system,system-ui,sans-serif;cursor:pointer}
+.set.on{background:var(--co);color:#fff}
+.sets small{color:var(--mut);font-size:13px}
+.log{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.log label{font-size:14px;color:var(--mut)}
+.log input{flex:1 1 160px;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.last{font-size:13px;color:var(--mut);margin-top:6px}
+details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--co);font-weight:500;min-height:36px;display:flex;align-items:center}
+details ul{margin:6px 0 10px;padding-left:20px}details li{margin:4px 0}
+.vid{display:flex;gap:8px;flex-wrap:wrap}
+.vid a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--pe);color:var(--ink);text-decoration:none;font-size:15px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.rest{background:var(--pe);border-radius:24px;padding:20px;margin-bottom:12px}
+.rest h2{margin:0 0 6px;font-size:24px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--co);background:var(--co);color:#fff;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+.btn.ghost{background:none;color:var(--co)}
+h2.sec{font-size:22px;margin:28px 0 10px}
+.sq{display:flex;align-items:center;gap:16px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px}
+.sq .big{font:700 44px/1 -apple-system,system-ui,sans-serif;color:var(--co)}
+.sq p{margin:0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--pe);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font:700 30px/1.1 -apple-system,system-ui,sans-serif;color:var(--co)}
+.stat span{font-size:13px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:3.2em repeat(7,minmax(0,1fr));gap:5px;margin-top:12px;font-size:12px;color:var(--mut);align-items:center}
+.cal i{aspect-ratio:1;border-radius:8px;background:var(--line);display:flex;align-items:center;justify-content:center;font:700 12px -apple-system,system-ui,sans-serif;font-style:normal;color:var(--mut)}
+.cal i.p{background:var(--pe)}.cal i.d{background:var(--co);color:#fff}.cal i.w{background:var(--ok);color:#fff}.cal i.t{outline:2px solid var(--co)}
+.hist{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.hist td{padding:8px 4px;border-bottom:1px solid var(--line)}.hist td:first-child{color:var(--mut);white-space:nowrap;width:5.5em}
+select{font-size:16px;min-height:44px;padding:0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.foot{font-size:13px;color:var(--mut);margin-top:28px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>今天练什么</h1><div class="sub" id="date"></div></div><div class="sync" id="sync">只存在本机</div></header>
+<div class="week" id="week"></div>
+<main id="today"></main>
+
+<h2 class="sec">每天都做：肩胛骨夹紧</h2>
+<div class="sq">
+<div class="big num" id="sqn">0</div>
+<div style="flex:1"><p>坐直，肩膀往后往下，夹紧肩胛骨 5 秒再放松，做 5 次算一轮。建议每小时一轮，目标每天 8 轮。</p>
+<div class="row"><button class="btn" id="sqplus">做完一轮 +1</button><button class="btn ghost" id="sqminus">撤销</button></div>
+<p class="last" id="sqlast"></p></div>
+</div>
+
+<h2 class="sec">我的记录</h2>
+<div class="stats">
+<div class="stat"><b id="st1">0</b><span>本周已练 / 3 次</span></div>
+<div class="stat"><b id="st2">0</b><span>连续达标周</span></div>
+<div class="stat"><b id="st3">0</b><span>累计训练</span></div>
+</div>
+<div class="cal" id="cal"></div>
+<p class="last">橙色是练过的日子，绿色是散步，浅色是计划中的训练日。</p>
+<h2 class="sec" style="font-size:18px">看每个动作的进步</h2>
+<select id="pick" aria-label="选择动作"></select>
+<table class="hist" id="hist"></table>
+
+<h2 class="sec">备份</h2>
+<div class="tip">打卡记录只存在这台手机的浏览器里，不会上传到任何地方。清除浏览器数据或换手机会丢失，建议每月备份一次。
+<div class="row"><button class="btn" id="exp">下载备份文件</button><button class="btn ghost" id="cpy">复制备份文字</button></div>
+<div class="row"><label class="btn ghost" style="display:inline-flex;align-items:center">从备份文件恢复<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" id="pst">粘贴备份文字恢复</button></div>
+<textarea id="ptxt" hidden style="width:100%;min-height:90px;margin-top:10px;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px" placeholder="把备份文字粘贴到这里，再点一次「粘贴备份文字恢复」"></textarea></div>
+<p class="foot">手机浏览器里点「分享 → 添加到主屏幕」，以后像 App 一样一点就开，没网也能用。网页不能推送通知，每小时的提醒请用手机闹钟。</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===== 训练计划：以后加动作、改次数，只改这里 ===== */
+const EX = {
+  ytw:{name:'俯卧 Y/T/W 抬臂',sets:3,tgt:'每组 10 次，顶端停 2 秒',unit:'次',
+    cues:['趴在垫子或床上，额头垫条毛巾，脖子放松，不要抬头。','先把肩胛骨往后、往下收，再抬手臂。','Y：手臂斜上举成 Y 字，拇指朝上；T：两臂侧平举；W：屈肘，把手肘往腰后带。','手臂离地几厘米就够，顶端停 2 秒，慢慢放下。'],
+    bili:'俯卧YTW 肩胛 动作教学',yt:'prone Y T W raises form'},
+  wall:{name:'靠墙天使',sets:2,tgt:'每组 10 次',unit:'次',
+    cues:['后脑、上背、臀部贴墙，脚离墙一小步，膝盖微弯。','下背尽量贴墙，肋骨往里收，不要挺肚子。','手臂成“投降”姿势贴墙，慢慢往上滑，再往下拉到手肘靠近身体。','手臂贴不住墙就缩小幅度，不要硬顶。'],
+    bili:'靠墙天使 动作教学',yt:'wall angels exercise form'},
+  squat:{name:'椅子深蹲',sets:3,tgt:'每组 10–12 次',unit:'次',
+    cues:['站在椅子前，脚与肩同宽，脚尖略向外。','屁股往后坐，膝盖跟脚尖同一方向，不要内扣。','臀部轻碰椅面就站起来，不要整个坐下放松。','用脚跟发力站起，站直时夹一下臀部。下蹲吸气，站起呼气。'],
+    bili:'椅子深蹲 动作教学',yt:'chair squat box squat form'},
+  bug:{name:'死虫式',sets:3,tgt:'每组每侧 8 次',unit:'次',
+    cues:['仰卧，双臂伸向天花板，屈髋屈膝成 90 度。','下背轻轻压住地面，像压着一张纸。','对侧的手和脚一起慢慢伸远，伸出时呼气，再收回换边。','下背开始拱起来就缩小幅度。'],
+    bili:'死虫式 动作教学',yt:'dead bug exercise form'},
+  row:{name:'桌下划船',sets:3,tgt:'每组 8–12 次',unit:'次',
+    cues:['先确认桌子结实、不会翻（重的实木餐桌最好）；不放心就先不做这个。','躺在桌下，双手握住桌边，与肩同宽。','身体从头到脚跟一条直线，收腹夹臀。','肩胛骨先往后夹，再把胸口拉向桌边，慢慢放下。太难就屈膝、脚往里收。'],
+    bili:'桌下划船 反向划船 居家',yt:'inverted row under table at home'},
+  step:{name:'台阶上蹬',sets:3,tgt:'每侧每组 10 次',unit:'次',
+    cues:['用楼梯最下一级或稳固的矮台阶（约 15–25 厘米），可以扶墙或扶手。','整只脚踩上台阶，用上面那条腿的脚跟发力站上去。','膝盖对准脚尖，不要往里扣。','下来时慢一点，一条腿做完 10 次再换边。'],
+    bili:'台阶上蹬 动作教学',yt:'step up exercise form beginner'},
+  bridge:{name:'臀桥',sets:3,tgt:'每组 15 次',unit:'次',
+    cues:['仰卧屈膝，脚跟离臀部大约一个小臂的距离。','先收腹，再用脚跟踩地把臀部抬起，到肩、髋、膝一条线。','顶端夹紧臀部停 1–2 秒。','不要过度挺腰，应该感觉在臀部，而不是下背。'],
+    bili:'臀桥 动作教学',yt:'glute bridge form'},
+  plank:{name:'平板支撑',sets:3,tgt:'每组 20–30 秒',unit:'秒',
+    cues:['前臂撑地，手肘在肩膀正下方。','头、背、臀成一条直线，不塌腰，不撅屁股。','收腹夹臀，正常呼吸，不要憋气。','太难先用跪姿；能撑 45 秒以上，可以换成侧平板。'],
+    bili:'平板支撑 正确姿势',yt:'plank proper form beginner'}
+};
+const PLAN = {A:['ytw','wall','squat','bug'],B:['row','step','bridge','plank']};
+const ANCHOR = new Date(2026,11,7); // 2026-12-07 这周一：A-B-A
+const SQ_GOAL = 8;
+/* ============================================== */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const WN=['一','二','三','四','五','六','日'];
+const REST={1:'休息（可散步）',3:'休息',5:'休息或轻松散步',6:'休息'};
+
+let S={days:{},sq:{},flip:0};
+
+const today=new Date(),TK=key(today);
+
+function weekType(d){ // 返回该周训练日的 A/B 序列
+  const w=Math.round((monday(d)-monday(ANCHOR))/(7*864e5));
+  const odd=((w+(S.flip||0))%2+2)%2;
+  return odd?['B','A','B']:['A','B','A'];
+}
+function planFor(d){
+  const i=(d.getDay()+6)%7, seq=weekType(d);
+  return i===0?seq[0]:i===2?seq[1]:i===4?seq[2]:null;
+}
+const day=k=>S.days[k]||(S.days[k]={sets:{},logs:{}});
+const typeOf=k=>(S.days[k]&&S.days[k].type)||planFor(parse(k));
+function exDone(k,id){const d=S.days[k];return !!d&&(d.sets[id]||0)>=EX[id].sets}
+function trained(k){const d=S.days[k];if(!d)return false;if(d.done)return true;const t=typeOf(k);return !!t&&PLAN[t].every(id=>exDone(k,id))}
+
+function render(){
+  $('date').textContent=`${today.getMonth()+1}月${today.getDate()}日 星期${WN[(today.getDay()+6)%7]}`;
+  const m=monday(today);
+  $('week').innerHTML=WN.map((w,i)=>{const d=addD(m,i),k=key(d),t=(S.days[k]&&S.days[k].type)||planFor(d);
+    return `<div class="wd ${t?'':'rest'} ${k===TK?'today':''} ${trained(k)?'done':''}">周${w}<b>${t?t:'休'}</b></div>`}).join('');
+  const t=typeOf(TK);
+  $('today').innerHTML=t?dayHTML(t):restHTML();
+  renderSq();renderStats();renderHist();
+}
+function dayHTML(t){
+  const ids=PLAN[t],n=ids.filter(id=>exDone(TK,id)).length,all=n===ids.length;
+  const planned=planFor(today)===t;
+  return `<div class="hero"><div class="letter">${t}</div><div style="flex:1"><h2>${all?'今天练完了，真棒！':t+' 天 · 约 20 分钟'}</h2>
+  <p>${all?'记得喝水，明天好好休息。':'每做完一组，点一下圆圈。'}</p><div class="bar"><i style="width:${n/ids.length*100}%"></i></div>
+  <p class="num" style="margin-top:6px;font-size:14px">${n} / ${ids.length} 个动作</p></div></div>
+  ${planned?'':`<div class="tip">今天原本是休息日，这是你选的补练。<button class="btn ghost" data-type="" style="margin-left:6px">取消补练</button></div>`}
+  <div class="tip">先热身 3–5 分钟：原地踏步、绕肩、猫牛式。</div>
+  ${ids.map(exHTML).join('')}`;
+}
+function exHTML(id){
+  const e=EX[id],d=S.days[TK]||{sets:{},logs:{}},c=d.sets[id]||0,fin=c>=e.sets,last=lastLog(id);
+  return `<section class="ex ${fin?'fin':''}"><div class="exh"><div><h3>${e.name}</h3><div class="tgt">${e.sets} 组 · ${e.tgt}</div></div>
+  <button class="chk" data-all="${id}">${fin?'✓ 完成':'全部完成'}</button></div>
+  <div class="sets">${Array.from({length:e.sets},(_,i)=>`<button class="set ${i<c?'on':''}" data-set="${id}" data-i="${i}" aria-label="第${i+1}组">${i+1}</button>`).join('')}<small>点圆圈 = 完成这一组</small></div>
+  <div class="log"><label for="lg-${id}">记录${e.unit==='秒'?'秒数':'次数'}</label><input id="lg-${id}" data-log="${id}" inputmode="text" placeholder="${e.unit==='秒'?'例如 25,25,20':'例如 10,10,9'}" value="${esc(d.logs[id]||'')}"></div>
+  ${last?`<div class="last">上次（${last.k.slice(5).replace('-','/')}）：${esc(last.v)}</div>`:''}
+  <details><summary>动作要点和示范视频</summary><ul>${e.cues.map(c=>`<li>${c}</li>`).join('')}</ul>
+  <div class="vid"><a href="https://search.bilibili.com/all?keyword=${encodeURIComponent(e.bili)}" target="_blank" rel="noopener">B站找视频</a>
+  <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.yt)}" target="_blank" rel="noopener">YouTube 找视频</a></div></details></section>`;
+}
+function restHTML(){
+  const w=!!(S.days[TK]&&S.days[TK].walk),i=(today.getDay()+6)%7;
+  return `<div class="rest"><h2>今天休息</h2><p style="margin:0">${REST[i]||'休息'}。休息也是计划的一部分，肌肉在休息时恢复。</p>
+  <div class="row"><button class="btn ${w?'':'ghost'}" id="walk">${w?'✓ 今天散步了':'今天散步了，打个卡'}</button></div>
+  <p class="last" style="margin-top:14px">错过了训练日想补练？</p>
+  <div class="row"><button class="btn ghost" data-type="A">补练 A 天</button><button class="btn ghost" data-type="B">补练 B 天</button></div></div>
+  <div class="tip">本周安排：${weekType(today).join(' – ')}（周一、三、五）。${S.flip?'已对调':''}
+  <button class="btn ghost" id="flip" style="margin-top:8px">本周 A/B 弄反了？对调一下</button></div>`;
+}
+function lastLog(id){
+  return Object.keys(S.days).filter(k=>k<TK&&S.days[k].logs&&S.days[k].logs[id]).sort().reverse().map(k=>({k,v:S.days[k].logs[id]}))[0];
+}
+function renderSq(){
+  const n=S.sq[TK]||0;$('sqn').textContent=n;
+  $('sqlast').textContent=n>=SQ_GOAL?'今天的 8 轮完成了！':`今天还差 ${SQ_GOAL-n} 轮`;
+}
+function renderStats(){
+  const ks=Object.keys(S.days).filter(trained),m=monday(today);
+  const thisW=ks.filter(k=>parse(k)>=m).length;
+  let streak=0,w=thisW>=3?m:addD(m,-7);
+  while(true){const e=addD(w,7);const c=ks.filter(k=>{const d=parse(k);return d>=w&&d<e}).length;if(c>=3){streak++;w=addD(w,-7)}else break}
+  $('st1').textContent=thisW;$('st2').textContent=streak;$('st3').textContent=ks.length;
+  let h='<span></span>'+WN.map(x=>`<span style="text-align:center">${x}</span>`).join('');
+  for(let r=7;r>=0;r--){const wm=addD(m,-7*r);h+=`<span>${wm.getMonth()+1}/${wm.getDate()}</span>`;
+    for(let i=0;i<7;i++){const d=addD(wm,i),k=key(d),t=planFor(d),dd=S.days[k];
+      const cls=trained(k)?'d':(dd&&dd.walk)?'w':t?'p':'';
+      h+=`<i class="${cls} ${k===TK?'t':''}">${trained(k)?esc(typeOf(k)||'✓'):(dd&&dd.walk)?'走':(t&&d>today?t:'')}</i>`}}
+  $('cal').innerHTML=h;
+}
+function renderHist(){
+  const sel=$('pick'),cur=sel.value||'squat';
+  if(!sel.options.length)sel.innerHTML=Object.keys(EX).map(id=>`<option value="${id}">${EX[id].name}</option>`).join('');
+  sel.value=cur;
+  const rows=Object.keys(S.days).filter(k=>S.days[k].logs&&S.days[k].logs[cur]).sort().reverse().slice(0,12);
+  $('hist').innerHTML=rows.length?rows.map(k=>`<tr><td class="num">${k.slice(5).replace('-','/')}</td><td>${esc(S.days[k].logs[cur])} ${EX[cur].unit}</td></tr>`).join('')
+    :`<tr><td colspan="2" style="color:var(--mut);width:auto">还没有记录。练完在动作下面填上次数，这里就会出现。</td></tr>`;
+}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function changed(){
+  try{localStorage.setItem('wk-state',JSON.stringify(S))}catch(e){}
+}
+function checkFinish(before){
+  const t=typeOf(TK);if(t&&!before&&PLAN[t].every(id=>exDone(TK,id)))toast('今天打卡完成，真棒！');
+}
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const before=trained(TK);
+  if(b.id==='exp'||b.id==='cpy'||b.id==='pst'){backup(b.id);return}
+  if(b.dataset.set){const id=b.dataset.set,i=+b.dataset.i,d=day(TK),c=d.sets[id]||0;d.sets[id]=(i<c)?i:i+1;}
+  else if(b.dataset.all){const id=b.dataset.all,d=day(TK);d.sets[id]=exDone(TK,id)?0:EX[id].sets;}
+  else if(b.dataset.type!==undefined){const d=day(TK);if(b.dataset.type)d.type=b.dataset.type;else delete d.type;}
+  else if(b.id==='walk'){const d=day(TK);d.walk=!d.walk;if(d.walk)toast('散步打卡 ✓');}
+  else if(b.id==='flip'){S.flip=S.flip?0:1;}
+  else if(b.id==='sqplus'){S.sq[TK]=(S.sq[TK]||0)+1;}
+  else if(b.id==='sqminus'){S.sq[TK]=Math.max(0,(S.sq[TK]||0)-1);}
+  else return;
+  render();checkFinish(before);changed();
+});
+document.addEventListener('input',ev=>{
+  const id=ev.target.dataset&&ev.target.dataset.log;if(!id)return;
+  const d=day(TK);d.logs[id]=ev.target.value.slice(0,60);changed();
+});
+$('pick').addEventListener('change',renderHist);
+
+try{const l=JSON.parse(localStorage.getItem('wk-state')||'null');if(l&&l.days)S=Object.assign({days:{},sq:{},flip:0},l)}catch(e){}
+render();
+
+function load(o){if(!o||typeof o!=='object'||!o.days)throw 0;S=Object.assign({days:{},sq:{},flip:0},o);changed();render()}
+function backup(k){
+  const txt=JSON.stringify(S);
+  if(k==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='backup-'+TK+'.json';document.body.appendChild(a);a.click();a.remove();toast('已下载')}
+  else if(k==='cpy'){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('已复制，可以存到备忘录')).catch(()=>{const t=$('ptxt');t.hidden=false;t.value=txt;t.select();toast('请手动复制上面的文字')})}
+  else{const t=$('ptxt');if(t.hidden||!t.value.trim()){t.hidden=false;t.value='';t.focus();return}
+    try{load(JSON.parse(t.value));t.hidden=true;toast('已恢复')}catch(e){toast('文字格式不对，没有恢复')}}
+}
+$('imp').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{load(JSON.parse(t));toast('已恢复')}).catch(()=>toast('文件不对，没有恢复'));ev.target.value=''});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
